@@ -8,31 +8,21 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 OUTPUTS_DIR = PROJECT_ROOT / "outputs"
 BLOGS_DIR = OUTPUTS_DIR / "blogs"
-IMAGES_DIR = OUTPUTS_DIR / "images"
 
 # Load .env file reliably from project root or environment
 load_dotenv(PROJECT_ROOT / ".env")
 load_dotenv()
-
-# Markdown image links relative prefix (for local filesystem fallback)
-IMAGE_MD_PREFIX = "../images"
 
 # AWS & Bedrock Configuration
 AWS_REGION = os.getenv("AWS_REGION", "ap-southeast-2")
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
 AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
 
-# Bedrock LLM: supports Anthropic Claude 3.5 / Haiku or Amazon Nova
 BEDROCK_CHAT_MODEL = (
     os.getenv("BEDROCK_CHAT_MODEL")
     or os.getenv("BEDROCK_MODEL_ID")
     or "apac.amazon.nova-lite-v1:0"
 )
-
-# Bedrock Image Generator
-BEDROCK_IMAGE_MODEL = os.getenv("BEDROCK_IMAGE_MODEL", "amazon.nova-2-lite-v1:0")
-GEMINI_IMAGE_MODEL = os.getenv("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")
-MAX_IMAGES = 3
 
 # Amazon S3 Storage
 S3_BUCKET_NAME = os.getenv("S3_BUCKET_NAME")

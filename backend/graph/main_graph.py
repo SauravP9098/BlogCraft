@@ -9,7 +9,7 @@ from backend.nodes.router import route_next, router_node
 from backend.nodes.worker import worker_node
 from backend.schemas import State
 
-# Router -> (Research?) -> Orchestrator -> Workers -> ReducerWithImages
+# Router -> (Research?) -> Orchestrator -> Workers -> Reducer
 g = StateGraph(State)
 g.add_node("router", router_node)
 g.add_node("research", research_node)

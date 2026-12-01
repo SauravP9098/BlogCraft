@@ -30,7 +30,7 @@ COPY frontend ./frontend
 COPY pyproject.toml ./
 
 # Create output directories
-RUN mkdir -p outputs/blogs outputs/images
+RUN mkdir -p outputs/blogs
 
 # Expose FastAPI port
 EXPOSE 8000

@@ -6,6 +6,7 @@ from backend.config import WORKER_EVIDENCE_LIMIT
 from backend.llm import llm
 from backend.prompts.worker import WORKER_SYSTEM
 from backend.schemas import EvidenceItem, Plan, Task
+from backend.utils.files import strip_markdown_fences
 
 
 def worker_node(payload: dict) -> dict:
@@ -20,7 +21,7 @@ def worker_node(payload: dict) -> dict:
         for e in evidence[:WORKER_EVIDENCE_LIMIT]
     )
 
-    section_md = llm.invoke(
+    raw_content = llm.invoke(
         [
             SystemMessage(content=WORKER_SYSTEM),
             HumanMessage(
@@ -46,5 +47,7 @@ def worker_node(payload: dict) -> dict:
             ),
         ]
     ).content.strip()
+
+    section_md = strip_markdown_fences(raw_content)
 
     return {"sections": [(task.id, section_md)]}

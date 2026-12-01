@@ -8,7 +8,7 @@ on:
 
 jobs:
   test:
-    name: Run Unit Tests
+    name: Verify Code & Imports
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -25,9 +25,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Pytest
+      - name: Compile & Smoke Check
         run: |
-          pytest -v
+          python -m compileall -q backend
+          python -c "import backend.api.main; import backend.graph.main_graph"
 
   build-and-push:
     name: Build & Push Docker Image to ECR

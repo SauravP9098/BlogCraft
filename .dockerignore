@@ -16,6 +16,5 @@ venv/
 env/
 outputs/blogs/*
 outputs/images/*
-tests/
 *.md
 !README.md

@@ -24,6 +24,7 @@
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.9/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
 </head>
 
@@ -104,8 +105,7 @@
           </div>
           <h1 class="hero-title">Draft High-Caliber Technical Blogs in Seconds</h1>
           <p class="hero-desc">
-            Powered by LangGraph: Router &rarr; Tavily Web Research &rarr; Orchestrator &rarr; Parallel Workers &rarr;
-            Gemini Reducer with diagrams.
+            Autonomous multi-agent research, code synthesis, and architectural diagramming.
           </p>
         </div>
 
@@ -150,7 +150,7 @@
               <label for="asOfInput" class="form-label">
                 <span>As-Of Date (Temporal Anchor)</span>
                 <span class="label-info"
-                  title="Anchor date for freshness windows: open_book (7 days), hybrid (45 days), closed_book (evergreen)">ⓘ
+                  title="Anchor date for freshness windows: Live Web Research (7 days), Hybrid Synthesis (45 days), LLM Knowledge (evergreen)">ⓘ
                   Mode Recency Window</span>
               </label>
               <div class="date-input-group">
@@ -160,14 +160,17 @@
             </div>
 
             <div class="form-group mode-preview-group flex-1">
-              <label class="form-label">Agent Router Routing Logic</label>
+              <label class="form-label">Research &amp; Knowledge Modes</label>
               <div class="router-legend">
-                <span class="legend-badge mode-closed" title="Evergreen topics: internal LLM knowledge only">🟢
-                  closed_book</span>
-                <span class="legend-badge mode-hybrid"
-                  title="Evergreen + modern tool/framework evidence within 45 days">🔵 hybrid</span>
-                <span class="legend-badge mode-open" title="News/weekly roundup: filtered evidence within 7 days">🟣
-                  open_book</span>
+                <span class="legend-badge mode-closed" data-mode="closed_book"
+                  title="closed_book: Fast generation using internal LLM knowledge only (evergreen topics)">🟢
+                  LLM Knowledge</span>
+                <span class="legend-badge mode-hybrid" data-mode="hybrid"
+                  title="hybrid: Combines base knowledge with targeted web verification (45-day window)">🔵
+                  Hybrid Synthesis</span>
+                <span class="legend-badge mode-open" data-mode="open_book"
+                  title="open_book: Deep real-time web research via Tavily for recent releases &amp; news (7-day window)">🟣
+                  Live Web Research</span>
               </div>
             </div>
           </div>
@@ -247,7 +250,7 @@
               <div class="step-icon">🎨</div>
               <div class="step-content">
                 <div class="step-name">5. Reducer Subgraph</div>
-                <div class="step-desc">Merge sections, plan & generate Gemini diagrams</div>
+                <div class="step-desc">Merge &amp; format final article</div>
               </div>
               <div class="step-status">Waiting</div>
             </div>
@@ -357,20 +360,22 @@
         <!-- Tab 1: Rendered Post View -->
         <div class="tab-pane active" id="tab-rendered">
           <div class="article-layout">
-            <!-- Sidebar Table of Contents -->
+            <!-- Main Rendered Content -->
+            <article class="article-content" id="renderedContent">
+              <!-- Rendered Markdown goes here -->
+            </article>
+
+            <!-- Table of Contents (Right Sidebar) -->
             <aside class="article-sidebar" id="articleSidebar">
               <div class="toc-wrapper">
-                <div class="toc-header">Table of Contents</div>
+                <div class="toc-header">
+                  <span>📑 Table of Contents</span>
+                </div>
                 <nav id="tableOfContents" class="toc-nav">
                   <!-- Populated dynamically via JS -->
                 </nav>
               </div>
             </aside>
-
-            <!-- Main Rendered Content -->
-            <article class="article-content" id="renderedContent">
-              <!-- Rendered Markdown goes here -->
-            </article>
           </div>
         </div>
 

@@ -9,7 +9,6 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from backend.config import (
-    IMAGES_DIR,
     PROJECT_ROOT,
     S3_BUCKET_NAME,
     S3_PUBLIC_BASE_URL,
@@ -106,9 +105,6 @@ def generate(req: GenerateRequest) -> GenerateResponse:
 
 # Ensure output directories exist and mount static assets
 ensure_output_dirs()
-
-if IMAGES_DIR.exists():
-    api.mount("/images", StaticFiles(directory=str(IMAGES_DIR)), name="images")
 
 FRONTEND_DIR = PROJECT_ROOT / "frontend"
 if FRONTEND_DIR.exists():

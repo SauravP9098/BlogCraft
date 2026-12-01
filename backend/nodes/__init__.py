@@ -1,5 +1,5 @@
 from backend.nodes.orchestrator import fanout, orchestrator_node
-from backend.nodes.reducer import decide_images, generate_and_place_images, merge_content
+from backend.nodes.reducer import merge_content
 from backend.nodes.research import research_node
 from backend.nodes.router import route_next, router_node
 from backend.nodes.worker import worker_node
@@ -12,6 +12,4 @@ __all__ = [
     "fanout",
     "worker_node",
     "merge_content",
-    "decide_images",
-    "generate_and_place_images",
 ]

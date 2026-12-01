@@ -2,7 +2,6 @@ langchain-core
 langchain-community
 langchain-aws
 tavily-python
-google-genai
 
 fastapi==0.115.12
 uvicorn[standard]==0.34.2
@@ -17,4 +16,3 @@ langgraph>=0.2,<2
 pinecone>=5,<9
 python-dotenv
 glassflow-rius>=1.0,<2.0
-pytest

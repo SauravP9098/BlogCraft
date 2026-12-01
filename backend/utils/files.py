@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from backend.config import BLOGS_DIR, IMAGES_DIR
+from backend.config import BLOGS_DIR
 
 
 def _safe_slug(title: str) -> str:
@@ -13,9 +13,18 @@ def _safe_slug(title: str) -> str:
     return s or "blog"
 
 
+def strip_markdown_fences(text: str) -> str:
+    """Strip wrapping ```markdown ... ``` or ``` ... ``` if emitted by the LLM."""
+    text = text.strip()
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if len(lines) >= 2 and lines[0].startswith("```") and lines[-1].strip() == "```":
+            text = "\n".join(lines[1:-1]).strip()
+    return text
+
+
 def ensure_output_dirs() -> None:
     BLOGS_DIR.mkdir(parents=True, exist_ok=True)
-    IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def save_markdown(blog_title: str, md: str) -> Path:

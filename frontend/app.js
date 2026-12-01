@@ -59,6 +59,7 @@
     statEvidenceCount: document.getElementById('statEvidenceCount'),
     statEvidenceWrapper: document.getElementById('statEvidenceWrapper'),
     renderedContent: document.getElementById('renderedContent'),
+    articleSidebar: document.getElementById('articleSidebar'),
     tableOfContents: document.getElementById('tableOfContents'),
     rawMarkdownContent: document.getElementById('rawMarkdownContent'),
     evidenceGrid: document.getElementById('evidenceGrid'),
@@ -102,6 +103,20 @@
 
     toastContainer: document.getElementById('toastContainer')
   };
+
+  // --- Safe Scroll Helper (locks horizontal scroll to 0) ---
+  function safeScrollTo(element) {
+    if (!element) return;
+    const header = document.querySelector('.app-header');
+    const headerHeight = header ? header.offsetHeight + 24 : 80;
+    const rect = element.getBoundingClientRect();
+    const targetY = rect.top + window.pageYOffset - headerHeight;
+    window.scrollTo({
+      top: Math.max(0, targetY),
+      left: 0,
+      behavior: 'smooth'
+    });
+  }
 
   // --- Initializer ---
   function init() {
@@ -224,7 +239,7 @@
     elements.btnDownloadMarkdown.addEventListener('click', downloadMarkdownFile);
     elements.btnPrintBlog.addEventListener('click', () => window.print());
     elements.btnNewBlog.addEventListener('click', () => {
-      elements.inputCard.scrollIntoView({ behavior: 'smooth' });
+      safeScrollTo(elements.inputCard);
       elements.topicInput.select();
     });
 
@@ -299,7 +314,7 @@
 
       // Scroll to result & celebrate
       setTimeout(() => {
-        elements.resultsSection.scrollIntoView({ behavior: 'smooth' });
+        safeScrollTo(elements.resultsSection);
         celebrateCompletion();
         showToast('Blog successfully generated!', 'success');
       }, 500);
@@ -320,7 +335,7 @@
       elements.btnGenerate.classList.add('loading');
       elements.btnGenerate.querySelector('.btn-text').textContent = 'Generating Blog...';
       elements.progressSection.style.display = 'block';
-      elements.progressSection.scrollIntoView({ behavior: 'smooth' });
+      safeScrollTo(elements.progressSection);
     } else {
       elements.btnGenerate.classList.remove('loading');
       elements.btnGenerate.querySelector('.btn-text').textContent = 'Generate Blog Post';
@@ -368,8 +383,8 @@
 
           simulatedStepTimeout = setTimeout(() => {
             completeStep('worker');
-            activateStep('reducer', 'Merging sections & generating Gemini diagrams...');
-            updateTicker('ReducerSubgraph assembling document and placing images...');
+            activateStep('reducer', 'Merging sections & formatting final article...');
+            updateTicker('ReducerSubgraph assembling final markdown...');
           }, 12000);
 
         }, 7000);
@@ -430,13 +445,20 @@
     }
   }
 
+  const MODE_LABELS = {
+    closed_book: 'LLM Knowledge',
+    hybrid: 'Hybrid Synthesis',
+    open_book: 'Live Web Research',
+  };
+
   // --- Rendering Blog Post & Evidence ---
   function renderResults(result, asOf) {
     elements.resultsSection.style.display = 'flex';
 
     // Meta Header
     const mode = result.mode || 'closed_book';
-    elements.resultModeTag.textContent = mode;
+    elements.resultModeTag.textContent = MODE_LABELS[mode] || mode;
+    elements.resultModeTag.title = `Router mode: ${mode}`;
     elements.resultModeTag.className = `meta-mode-tag mode-${mode.replace('_', '-')}`;
     
     const title = result.title || elements.topicInput.value;
@@ -487,33 +509,72 @@
     switchTab('tab-rendered');
   }
 
+  function unwrapMarkdownFences(md) {
+    if (!md) return '';
+    // Strip accidental code block fences wrapping sections or the entire article
+    return md
+      .replace(/^```(?:markdown|md)?\s*$/gim, '')
+      .replace(/^```\s*$/gim, '');
+  }
+
   function renderMarkdownContent(markdown) {
+    if (!markdown) return;
+    const cleanMd = unwrapMarkdownFences(markdown);
+
     // Configure marked options
     if (window.marked) {
-      marked.setOptions({
-        gfm: true,
-        breaks: false,
-        highlight: function (code, lang) {
-          if (window.hljs && lang && hljs.getLanguage(lang)) {
-            return hljs.highlight(code, { language: lang }).value;
-          }
-          return code;
-        }
-      });
-
       // Parse markdown to HTML and sanitize
-      let html = marked.parse(markdown);
+      let html = marked.parse(cleanMd);
       if (window.DOMPurify) {
         html = DOMPurify.sanitize(html);
       }
 
       elements.renderedContent.innerHTML = html;
 
+      // Render ```mermaid blocks visually as diagrams
+      renderMermaidDiagrams();
+
+      // Syntax-highlight standard code blocks
+      if (window.hljs) {
+        elements.renderedContent.querySelectorAll('pre code').forEach((block) => {
+          hljs.highlightElement(block);
+        });
+      }
+
       // Post-process images to point to API server & lightbox
       remapImagesAndLightbox();
 
       // Add copy buttons to code blocks
       addCodeCopyButtons();
+    }
+  }
+
+  async function renderMermaidDiagrams() {
+    if (!window.mermaid) return;
+    const mermaidCodes = elements.renderedContent.querySelectorAll('pre code.language-mermaid');
+    if (!mermaidCodes.length) return;
+
+    const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'default' : 'dark';
+    window.mermaid.initialize({ startOnLoad: false, theme, securityLevel: 'loose' });
+
+    const nodes = [];
+    mermaidCodes.forEach((codeEl) => {
+      const pre = codeEl.closest('pre');
+      if (!pre) return;
+      const container = document.createElement('div');
+      container.className = 'mermaid-diagram';
+      const mermaidDiv = document.createElement('div');
+      mermaidDiv.className = 'mermaid';
+      mermaidDiv.textContent = codeEl.textContent || '';
+      container.appendChild(mermaidDiv);
+      pre.replaceWith(container);
+      nodes.push(mermaidDiv);
+    });
+
+    try {
+      await window.mermaid.run({ nodes });
+    } catch (err) {
+      console.warn('Mermaid diagram render warning:', err);
     }
   }
 
@@ -572,8 +633,14 @@
     const headings = elements.renderedContent.querySelectorAll('h2');
 
     if (headings.length === 0) {
-      elements.tableOfContents.innerHTML = '<span style="color:var(--text-muted);font-size:0.8rem;">No section headings found.</span>';
+      if (elements.articleSidebar) {
+        elements.articleSidebar.style.display = 'none';
+      }
       return;
+    }
+
+    if (elements.articleSidebar) {
+      elements.articleSidebar.style.display = 'block';
     }
 
     headings.forEach((h2, index) => {
@@ -587,7 +654,7 @@
 
       link.addEventListener('click', (e) => {
         e.preventDefault();
-        h2.scrollIntoView({ behavior: 'smooth' });
+        safeScrollTo(h2);
         document.querySelectorAll('.toc-link').forEach((l) => l.classList.remove('active'));
         link.classList.add('active');
       });
@@ -816,7 +883,7 @@
           currentResult = item.result;
           renderResults(item.result, item.asOf);
           closeHistory();
-          elements.resultsSection.scrollIntoView({ behavior: 'smooth' });
+          safeScrollTo(elements.resultsSection);
           showToast('Loaded post from history', 'info');
         });
         elements.historyList.appendChild(div);
